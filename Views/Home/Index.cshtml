@@ -1,0 +1,76 @@
+﻿@* <div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <form asp-action="GenerateReport" method="get">
+        <button action="submit">Generate Report</button>
+    </form>
+
+    @if (ViewBag.Success == true)
+    {
+        <p>All done!</p>
+    }
+
+    @if (ViewBag.Cancelled == true)
+    {
+        <p>Your report was cancelled :(</p>
+    }
+</div> *@
+
+
+
+
+
+
+
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <form id="reportForm" asp-action="GenerateReport" method="get">
+        <button id="generateBtn" action="submit">Generate Report</button>
+        <button id="cancelBtn">Cancel Report</button>
+    </form>
+
+    <p id="result"></p>
+</div>
+
+
+
+
+
+<script>
+    let controller = null;
+
+    document.getElementById('reportForm').onsubmit = function (e) {
+        e.preventDefault();
+
+        controller = new AbortController();
+        document.getElementById('cancelBtn').disabled = false;
+        document.getElementById('generateBtn').disabled = true;
+        document.getElementById('result').textContent = "Processing...";
+
+        fetch('Home/GenerateReport', {
+            method: 'GET',
+            signal: controller.signal
+        })
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('result').innerHTML = data;
+            document.getElementById('cancelBtn').disabled = true;
+            document.getElementById('generateBtn').disabled = false;
+        })
+        .catch(error => {
+            if (error.name === 'AbortError') {
+                document.getElementById('result').textContent = "Cancelled!";
+            } else {
+                document.getElementById('result').textContent = "Error: " + error;
+            }
+            document.getElementById('cancelBtn').disabled = true;
+            document.getElementById('generateBtn').disabled = false;
+        });
+    };
+
+    document.getElementById('cancelBtn').onclick = function () {
+        if (controller) {
+            controller.abort();
+        }
+    };
+</script>
